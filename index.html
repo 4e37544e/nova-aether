@@ -62,4 +62,29 @@
 </section>
 </main>
 <!-- Rodapé e janela de ampliação da galeria. -->
-<footer><span class="brand">✦ NOVA AETHER</span><p>Projeto independente da comunidade Minecraft X4. Não afiliado à Mojang ou Microsoft.</p><a href="#inicio">Voltar ao início ↑</a></footer><dialog id="lightbox"><button id="close" aria-label="Fechar imagem">×</button><img id="large" alt=""><p id="large-caption"></p></dialog></body></html>
+<footer><span class="brand">✦ NOVA AETHER</span><p>Projeto independente da comunidade Minecraft X4. Não afiliado à Mojang ou Microsoft.</p><a href="#inicio">Voltar ao início ↑</a></footer><dialog id="lightbox"><button id="close" aria-label="Fechar imagem">×</button><img id="large" alt=""><p id="large-caption"></p></dialog><script>/* Motor de personalizações: executado depois dos scripts originais. Não substitui o layout importado. */
+window.StudioApply=function(doc,ops){
+ const get=s=>{try{return doc.querySelector(s)}catch{return null}};
+ // As alterações de layout específicas de uma tela não são impostas à outra.
+ for(const op of ops){const e=get(op.target);if(!e)continue;
+  switch(op.kind){
+   case 'style':{
+     // Media query nativa: responde também ao redimensionamento da janela pública.
+     const id='s'+Math.random().toString(36).slice(2);e.setAttribute('data-layout-'+id,'');
+     const rule=doc.createElement('style');const temp=doc.createElement('div');
+     for(const [k,v] of Object.entries(op.values))temp.style.setProperty(k,v,'important');
+     const body='[data-layout-'+id+']:not(#studio-unused-a):not(#studio-unused-b):not(#studio-unused-c){'+temp.style.cssText+'}';
+     rule.textContent=!op.scope||op.scope==='all'?body:'@media '+(op.scope==='mobile'?'(max-width:767px)':'(min-width:768px)')+'{'+body+'}';doc.head.append(rule);break;
+   }
+   case 'text':{const nodes=[...e.childNodes].filter(n=>n.nodeType===3);if(nodes.length){nodes[0].nodeValue=op.value;nodes.slice(1).forEach(n=>n.nodeValue='')}else e.prepend(doc.createTextNode(op.value));break;}
+   case 'attr':e.setAttribute(op.name,op.value);break;
+   case 'remove':e.remove();break;
+   case 'move':{const p=get(op.parent),b=op.before?get(op.before):null;if(p&&p!==e&&!e.contains(p))p.insertBefore(e,b&&b.parentElement===p?b:null);break;}
+   case 'add':{const n=doc.createElement(op.tag);n.setAttribute('data-studio-id',op.id);if(op.tag==='img'){n.src=op.src||'';n.alt='Imagem';n.style.maxWidth='100%'}else if(op.tag==='article'){n.innerHTML='<h3>Novo card</h3><p>Descrição do card</p>';n.style.cssText='padding:20px;border:1px solid currentColor;border-radius:12px'}else n.textContent=op.value||'';e.append(n);break;}
+   case 'duplicate':{const n=e.cloneNode(true);[n,...n.querySelectorAll('*')].forEach(x=>{x.removeAttribute('id');x.removeAttribute('data-studio-id')});n.dataset.studioId=op.id;e.after(n);break;}
+  }
+ }
+};
+
+window.addEventListener("load",()=>window.StudioApply(document,[{"kind": "add", "target": "#rules", "tag": "img", "id": "d2e75c25-c47b-422b-bcb9-99ce7ab637df", "value": ""}, {"kind": "attr", "target": "[data-studio-id=\"d2e75c25-c47b-422b-bcb9-99ce7ab637df\"]", "name": "src", "value": "assets/personalizadas/1796676150206336400.webp"}]));
+</script></body></html>
