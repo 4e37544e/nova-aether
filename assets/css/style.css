@@ -197,3 +197,12 @@ footer{display:block}
 /* Entrada: link do Google Forms, sempre disponível. */
 #participar{scroll-margin-top:100px}
 #participar .btn{margin:6px 0 10px;max-width:100%;text-align:center}
+
+/* Gestos do leitor: mantém a rolagem vertical natural no celular. */
+.book-stage{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.book-stage img{-webkit-user-drag:none}
+.book-stage .cover-reset{transition:none!important}
+.book-stage.cover-reset .book-cover{transition:none!important}
+/* Fechamento animado da capa, sem alterar o restante do layout. */
+.book-stage.closing .book-cover{transform:translateX(-50%);border-radius:8px}
+@media(max-width:720px){.book-stage.closing .book-cover{transform:none}}
