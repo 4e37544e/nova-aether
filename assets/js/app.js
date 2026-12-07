@@ -7,6 +7,8 @@ function el(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.text
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
 function save(key,val){try{localStorage.setItem(key,val)}catch{}}
 // Sempre começa na capa e no primeiro capítulo, sem restaurar a última página.
+// A leitura nunca utiliza progresso antigo, inclusive em sites já publicados.
+try{localStorage.removeItem('nova-page')}catch{}
 let page=0;
 let night=read('nova-night')==='true', busy=false, opened=false;
 const stage=$('book').parentElement, leaf=$('flip-leaf'), cover=$('book-cover');
@@ -33,22 +35,27 @@ function controls(){
 function render(){art($('book-art'),page);text($('page'),page);controls()}
 // Modo noturno e preferência persistida.
 function mode(){ $('book').classList.toggle('night',night);$('mode').setAttribute('aria-pressed',String(night));$('mode').textContent=night?'Modo claro':'Modo noturno';save('nova-night',night)}
-// Capa: animação de abertura e fechamento, com reinício da leitura.
+// Animação explícita da capa: não depende de transições CSS antigas ou do cache.
+async function animateCover(opening){
+ const closed=mobile()?'translateX(0) rotateY(0deg)':'translateX(-50%) rotateY(0deg)';
+ const flat='translateX(0) rotateY(0deg)', turned='translateX(0) rotateY(-180deg)';
+ const frames=opening?[{transform:closed},{transform:flat,offset:.22},{transform:turned}]:[{transform:turned},{transform:flat,offset:.78},{transform:closed}];
+ if(reduced()||!cover.animate)return;
+ const animation=cover.animate(frames,{duration:1050,easing:'ease-in-out',fill:'both'});
+ try{await animation.finished}catch{}finally{animation.cancel()}
+}
 async function openBook(){
- if(opened||busy)return;
+ if(opened||busy||!data.capitulos.length)return;
  busy=true;page=0;render();cover.hidden=false;
- stage.classList.remove('closed');stage.classList.add('opening');
- await waitTurn(cover);cover.hidden=true;stage.classList.remove('opening');
+ stage.classList.remove('closed','closing');stage.classList.add('opening');
+ await animateCover(true);cover.hidden=true;stage.classList.remove('opening');
  opened=true;busy=false;controls();
 }
 async function closeBook(){
  if(busy||!opened)return;
  busy=true;controls();cover.hidden=false;
- // Posiciona a capa aberta antes de iniciar o movimento inverso.
- stage.classList.add('opening','cover-reset');void cover.offsetWidth;
- stage.classList.remove('cover-reset');void cover.offsetWidth;
- stage.classList.remove('opening');stage.classList.add('closing');
- await waitTurn(cover);stage.classList.remove('closing');stage.classList.add('closed');
+ stage.classList.remove('opening','closed');stage.classList.add('closing');
+ await animateCover(false);stage.classList.remove('closing');stage.classList.add('closed');
  opened=false;page=0;busy=false;render();
 }
 // Uma única navegação para gestos, teclado e botões.
@@ -109,8 +116,8 @@ function curl(forward, m){
 }
 // A página de destino fica sob a folha; a outra permanece imóvel até o fim.
 async function turn(target){
- if(busy||target===page||target<0||target>=data.capitulos.length)return;
- if(!opened){await openBook();if(!opened||busy)return}
+ if(busy||target===page||target<0||target>=data.capitulos.length||Math.abs(target-page)!==1)return;
+ if(!opened)return openBook();
  busy=true;controls();const forward=target>page,m=mobile();
  if(reduced()){page=target;busy=false;render();return}
  const old=page,book=$('book');
@@ -125,13 +132,17 @@ async function turn(target){
 // deslizar para a direita volta. O último avanço fecha o livro.
 cover.onclick=()=>{if(!suppressClick)openBook()};
 $('close-book').onclick=closeBook;$('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);
-$('chapter').onchange=e=>turn(Number(e.target.value));$('mode').onclick=()=>{night=!night;mode()};
+// O índice informa a página atual; nenhuma seleção pode saltar páginas.
+$('chapter').onchange=e=>{const target=Number(e.target.value);$('chapter').value=page;if(opened&&target!==page)advance(target>page?1:-1)};$('mode').onclick=()=>{night=!night;mode()};
 $('cronicas').addEventListener('keydown',e=>{
  if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName))return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();advance(e.key==='ArrowRight'?1:-1)}
 });$('book').tabIndex=0;
 // Pointer Events atendem ao toque, mouse e caneta, sem impedir rolagem vertical.
 let gesture=null,suppressClick=false;
+// Compatibilidade com versões antigas do CSS: gestos horizontais não viram rolagem.
+stage.style.touchAction='pan-y';stage.style.userSelect='none';cover.style.touchAction='pan-y';
+stage.querySelectorAll('img').forEach(img=>img.draggable=false);
 stage.addEventListener('pointerdown',e=>{
  if(busy||!e.isPrimary||e.button!==0)return;
  suppressClick=false;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -154,7 +165,13 @@ stage.addEventListener('pointerup',e=>{
 stage.addEventListener('pointercancel',()=>{gesture=null;suppressClick=false});
 stage.addEventListener('dragstart',e=>e.preventDefault());
 // A capa é sempre o estado inicial, inclusive após atualizar a página.
-stage.classList.add('closed');render();mode();
+// Reinicialização explícita: nunca herda estado de abertura ou página anterior.
+function resetBook(){if(busy)return;opened=false;page=0;cover.hidden=false;leaf.hidden=true;stage.classList.remove('opening','closing','cover-reset');stage.classList.add('closed');render();}
+resetBook();mode();
+window.addEventListener('pageshow',e=>{if(e.persisted)resetBook()});
+// Compatibilidade com o HTML V4 original, sem substituir o arquivo do usuário.
+const hint=$('cronicas').querySelector('.book-extra .fine');if(hint)hint.textContent='Deslize para a esquerda para abrir, avançar e fechar no final. Para voltar, deslize à direita.';
+const note=$('cronicas').querySelector('p.fine:last-child');if(note)note.textContent='O livro sempre abre na primeira página. Use os gestos ou os botões.';
 // Habitantes: somente fichas públicas. Não coloque dados privados no repositório.
 data.jogadores.filter(j=>!j.privado).forEach(j=>{const card=el('article');const av=el('div',j.tipo==='x4'?'🐧':j.nick[0],'avatar');av.setAttribute('aria-hidden','true');card.append(av,el('h3',j.nick),el('span',j.cargo,'tag'),el('p',j.bio),el('p',j.feito,'fine'));$('players').append(card)});
 
