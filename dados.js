@@ -1,5 +1,8 @@
 // Edite os registros aqui. Não publique dados pessoais sem autorização.
 window.NOVA = {
+ // E-MAIL DAS SOLICITAÇÕES: após ativar o FormSubmit, substitua pelo identificador
+ // aleatório fornecido pelo serviço para não expor o endereço no código público.
+ destinatarioSolicitacoes: '4e37544e@gmail.com',
  // CAPÍTULOS: titulo, data, imagem sem .webp e parágrafos em texto.
  capitulos: [
  {titulo:'O início de uma jornada',data:'01 de dezembro de 2026 · marco do projeto',imagem:'marco',texto:['O projeto Minecraft com Amigos marcou o dia 1º de dezembro de 2026 como seu início. Nova Aether é o nome do mundo que reúne essa comunidade de jogadores.','As primeiras histórias envolvem exploração, construções, uma vila, farms e planos para celebrar o Natal. Este livro nasce para preservar essas memórias, com os jogadores como protagonistas.']},

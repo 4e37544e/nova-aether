@@ -104,6 +104,37 @@ data.memoria.forEach(m=>{const b=el('button');b.type='button';const img=el('img'
 // Regras: cria a lista numerada.
 data.regras.forEach((r,i)=>{const d=el('div',null,'rule');d.append(el('b',String(i+1).padStart(2,'0')),el('span',r));$('rules').append(d)});
 
-// Aceite: habilita a cópia apenas quando houver nick e consentimento.
-function check(){ $('copy').disabled=!$('agree').checked||!$('nick').value.trim() }$('agree').onchange=check;$('nick').oninput=check;$('copy').onclick=async()=>{const message=`SIM, EU ACEITO as regras de Nova Aether.\nNick: ${$('nick').value.trim()}`;try{await navigator.clipboard.writeText(message);$('feedback').textContent='Mensagem copiada. Envie à administração.'}catch{$('feedback').textContent=message+' — copie manualmente.'}};
-
+// SOLICITAÇÕES: envio POST ao FormSubmit, sem abrir aplicativo de e-mail.
+// O serviço apresenta seu próprio CAPTCHA e confirmação; não simulamos sucesso.
+const joinForm = $('join-form');
+const sendRequest = $('send-request');
+const nickField = $('nick');
+const agreeField = $('agree');
+// O destinatário pode ser substituído pelo identificador recebido na ativação.
+joinForm.action = 'https://formsubmit.co/' + encodeURIComponent(data.destinatarioSolicitacoes);
+$('join-url').value = location.protocol === 'https:' || location.protocol === 'http:' ? location.href.split('#')[0] : '';
+// Só habilita o botão quando houver nick e concordância expressa.
+function checkJoin(){
+  sendRequest.disabled = !agreeField.checked || !nickField.value.trim();
+}
+agreeField.addEventListener('change',checkJoin);
+nickField.addEventListener('input',checkJoin);
+joinForm.addEventListener('submit',event=>{
+  nickField.value=nickField.value.trim();
+  if(!nickField.value || !agreeField.checked){
+    event.preventDefault();
+    checkJoin();
+    $('feedback').textContent='Informe seu nick e aceite as regras.';
+    return;
+  }
+  if(!['http:','https:'].includes(location.protocol)){
+    event.preventDefault();
+    $('feedback').textContent='Publique o site no GitHub Pages antes de testar o envio.';
+    return;
+  }
+  sendRequest.disabled=true;
+  $('feedback').textContent='Encaminhando ao serviço de envio. Conclua a verificação, se solicitada.';
+});
+// Reativa o botão se o visitante retornar pela navegação do navegador.
+window.addEventListener('pageshow',checkJoin);
+checkJoin();

@@ -49,10 +49,27 @@
 <div class="gallery" id="gallery"></div>
 </section>
 
-<!-- Regras e formulário de aceite local. -->
+<!-- Regras e formulário de entrada enviado por e-mail via FormSubmit. -->
 <section id="regras" class="section"><div class="section-head"><p class="eyebrow">05 / CONVIVÊNCIA</p><h2>As leis do mundo</h2></div>
 <div class="rules" id="rules"></div>
-<div class="join"><h3>Quer participar?</h3><p>Leia as regras e envie sua aceitação e seu nick à administração pelos canais oficiais da comunidade.</p><label for="nick">Seu nick no Minecraft</label><input id="nick" maxlength="64" placeholder="Gamertag"><label class="check"><input type="checkbox" id="agree"> SIM, EU ACEITO as regras.</label><button class="btn primary" id="copy" disabled>Copiar mensagem de entrada</button><p id="feedback" role="status" class="fine">A página não envia nem armazena seu nick em um servidor.</p></div>
+<form class="join" id="join-form" method="POST">
+  <h3>Quer participar?</h3>
+  <p>Leia as regras, informe seu nick e envie sua solicitação à administração.</p>
+  <!-- Campos que serão incluídos no e-mail recebido pela administração. -->
+  <input type="hidden" name="_subject" value="Nova Aether — Nova solicitação de entrada">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="Mundo" value="Nova Aether">
+  <input type="hidden" name="_url" id="join-url">
+  <!-- Armadilha antispam; o CAPTCHA padrão do FormSubmit permanece habilitado. -->
+  <div hidden><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
+  <label for="nick">Seu nick no Minecraft</label>
+  <input id="nick" name="Nick" maxlength="64" placeholder="Gamertag" required>
+  <label class="check"><input type="checkbox" id="agree" name="Aceite das regras" value="SIM, EU ACEITO" required> SIM, EU ACEITO as regras.</label>
+  <p class="fine">Seu nick e aceite serão enviados à administração por meio do <a href="https://formsubmit.co/" target="_blank" rel="noopener noreferrer">FormSubmit</a>. A solicitação não garante entrada automática no Realm.</p>
+  <button class="btn primary" id="send-request" type="submit" disabled>Enviar solicitação</button>
+  <p id="feedback" role="status" class="fine">Preencha o nick e aceite as regras para continuar.</p>
+  <noscript>Ative o JavaScript para enviar a solicitação.</noscript>
+</form>
 </section>
 </main>
 <!-- Rodapé e janela de ampliação da galeria. -->

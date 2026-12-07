@@ -197,3 +197,7 @@ footer{display:block}
  .paper-print.mobile-face .book-art{flex:0 0 210px;}
  .paper-print.mobile-face .page{flex:1;min-height:0;}
 }
+
+/* Solicitações: preserva a aparência original e destaca o link de privacidade. */
+.join .fine a{color:var(--gold);text-decoration:underline}
+.join button:disabled{opacity:.5;cursor:not-allowed}
